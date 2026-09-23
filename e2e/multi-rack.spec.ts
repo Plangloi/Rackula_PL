@@ -54,19 +54,19 @@ test.describe("Multi-Rack Mode", () => {
   });
 
   test("max rack limit shows toast warning", async ({ page }) => {
-    // Creating 9 racks sequentially can take a while on CI.
-    test.setTimeout(60000);
+    // Creating 19 racks sequentially can take a while on CI.
+    test.setTimeout(120000);
 
     const fronts = page.locator(locators.rackView.front);
-    // Create 9 more racks (already have 1 from the share link) to hit the limit of 10.
-    for (let i = 2; i <= 10; i++) {
+    // Create 19 more racks (already have 1 from the share link) to hit the limit of 20.
+    for (let i = 2; i <= 20; i++) {
       await createRackDirect(page);
     }
-    await expect(fronts).toHaveCount(10);
+    await expect(fronts).toHaveCount(20);
 
-    // The 11th exceeds the limit: no rack is added and a warning toast appears.
+    // The 21st exceeds the limit: no rack is added and a warning toast appears.
     await clickNewRack(page);
     await expect(page.locator(locators.toast.warning)).toBeVisible();
-    await expect(fronts).toHaveCount(10);
+    await expect(fronts).toHaveCount(20);
   });
 });

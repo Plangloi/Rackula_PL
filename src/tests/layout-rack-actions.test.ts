@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { getLayoutStore, resetLayoutStore } from "$lib/stores/layout.svelte";
 import { createTestLayoutStore } from "./factories";
 import { organizeRackRow } from "$lib/utils/rack-row";
+import { MAX_RACKS } from "$lib/types/constants";
 
 describe("Layout Store", () => {
   beforeEach(() => {
@@ -121,22 +122,20 @@ describe("Layout Store", () => {
 
     it("returns null when capacity exceeded for 2 bays", () => {
       const store = getLayoutStore();
-      // Add 9 racks (we start with 1 default rack, so total will be 10)
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < MAX_RACKS - 1; i++) {
         store.addRack(`Rack ${i}`, 42);
       }
-      // Now at MAX_RACKS, can't add 2 more
+      // One slot left, can't add 2 more
       const result = store.addBayedRackGroup("Server Bay", 2, 12);
       expect(result).toBeNull();
     });
 
     it("returns null when capacity exceeded for 3 bays", () => {
       const store = getLayoutStore();
-      // Add 8 racks (we start with 1 default rack, so total will be 9)
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < MAX_RACKS - 2; i++) {
         store.addRack(`Rack ${i}`, 42);
       }
-      // Now at 9 racks, can't add 3 more
+      // Two slots left, can't add 3 more
       const result = store.addBayedRackGroup("Server Bay", 3, 12);
       expect(result).toBeNull();
     });
