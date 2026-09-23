@@ -47,6 +47,15 @@ import { intelDevices } from "./intel";
 import { beelinkDevices } from "./beelink";
 import { raspberryPiDevices } from "./raspberry-pi";
 import { zimaDevices } from "./zima";
+import { avidDevices } from "./avid";
+import { meyerSoundDevices } from "./meyer-sound";
+import { sennheiserDevices } from "./sennheiser";
+import { wisycomDevices } from "./wisycom";
+import { riedelDevices } from "./riedel";
+import { luminexDevices } from "./luminex";
+import { wavesDevices } from "./waves";
+import { hammondDevices } from "./hammond";
+import { sonnetDevices } from "./sonnet";
 
 /**
  * Brand section data structure
@@ -149,9 +158,19 @@ const BRAND_PACK_REGISTRY: ReadonlyArray<
     devices: blackmagicdesignDevices,
     icon: "blackmagicdesign",
   },
+  { id: "avid", title: "Avid", devices: avidDevices },
+  { id: "meyer-sound", title: "Meyer Sound", devices: meyerSoundDevices },
+  { id: "sennheiser", title: "Sennheiser", devices: sennheiserDevices },
+  { id: "wisycom", title: "Wisycom", devices: wisycomDevices },
+  { id: "riedel", title: "Riedel", devices: riedelDevices },
+  { id: "luminex", title: "Luminex", devices: luminexDevices },
+  { id: "waves", title: "Waves", devices: wavesDevices },
+  { id: "sonnet", title: "Sonnet", devices: sonnetDevices },
   // Homelab Accessories
   { id: "deskpi", title: "DeskPi", devices: deskpiDevices, icon: "deskpi" },
   { id: "kws", title: "KWS", devices: kwsDevices, icon: "kws" },
+  // Power Bars
+  { id: "hammond", title: "Hammond", devices: hammondDevices },
   // Cooling
   {
     id: "ac-infinity",
