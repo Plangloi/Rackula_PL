@@ -6,6 +6,7 @@
 import type { DeviceType } from "$lib/types";
 import { findStarterDevice, getStarterSlugs } from "$lib/data/starterLibrary";
 import { findBrandDevice, getBrandSlugs } from "$lib/data/brandPacks";
+import { findCustomLibraryDevice } from "$lib/stores/custom-device-library.svelte";
 
 /**
  * Find a device type by slug across all sources
@@ -14,6 +15,7 @@ import { findBrandDevice, getBrandSlugs } from "$lib/data/brandPacks";
  * 1. Layout device_types (user's custom/imported types)
  * 2. Starter pack (generic devices)
  * 3. Brand packs (vendor-specific devices)
+ * 4. Shared custom device library (custom types created in other layouts)
  *
  * @param slug - Device type slug to find
  * @param layoutDeviceTypes - Device types from the current layout (optional)
@@ -41,7 +43,8 @@ export function findDeviceType(
     return brandDevice;
   }
 
-  return undefined;
+  // 4. Check custom types shared from other layouts
+  return findCustomLibraryDevice(slug);
 }
 
 /**

@@ -37,6 +37,10 @@
   import { truncateWithEllipsis } from "$lib/utils/searchHighlight";
   import { getBrandPacks, getBrandSlugs } from "$lib/data/brandPacks";
   import { getStarterLibrary, getStarterSlugs } from "$lib/data/starterLibrary";
+  import {
+    getCustomDeviceLibrary,
+    removeFromCustomDeviceLibrary,
+  } from "$lib/stores/custom-device-library.svelte";
   import DevicePaletteItem from "./DevicePaletteItem.svelte";
   import VirtualList from "./VirtualList.svelte";
   import BrandIcon from "./BrandIcon.svelte";
@@ -215,7 +219,10 @@
    * Check if a device type can be deleted (is an unused custom type)
    */
   function canDeleteDevice(device: DeviceType): boolean {
-    return unusedCustomDeviceSlugs.has(device.slug);
+    return (
+      unusedCustomDeviceSlugs.has(device.slug) ||
+      sharedOnlyDevices.some((d) => d.slug === device.slug)
+    );
   }
 
   // Batch delete state for grouping rapid successive deletes
@@ -284,6 +291,17 @@
    */
   function handleDeviceDelete(event: CustomEvent<{ device: DeviceType }>) {
     const device = event.detail.device;
+    removeFromCustomDeviceLibrary(device.slug);
+
+    // A type shared from another layout is not in this layout: removing it
+    // from the shared library is the whole delete, so there is nothing to undo.
+    if (!layoutStore.device_types.some((d) => d.slug === device.slug)) {
+      toastStore.showToast(
+        `Removed "${device.model ?? device.slug}" from shared devices`,
+        "info",
+      );
+      return;
+    }
 
     // Store the device type for potential undo
     const deletedDeviceType = { ...device };
@@ -299,6 +317,12 @@
     }
     batchTimeout = setTimeout(showBatchToast, BATCH_DELAY);
   }
+
+  // Custom types created in other layouts and not yet used in this one
+  const sharedOnlyDevices = $derived.by(() => {
+    const placedSlugs = new Set(layoutStore.device_types.map((d) => d.slug));
+    return getCustomDeviceLibrary().filter((d) => !placedSlugs.has(d.slug));
+  });
 
   // Merge starter library with layout device types for display
   // Starter library is always available; layout.device_types contains placed/custom devices
@@ -318,6 +342,7 @@
       ...placed.filter(
         (d) => !starterSlugs.has(d.slug) && !brandSlugs.has(d.slug),
       ), // Custom devices only
+      ...sharedOnlyDevices, // Custom devices from other layouts
     ];
   });
 

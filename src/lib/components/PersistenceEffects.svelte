@@ -4,7 +4,7 @@
   Handles visibilitychange, bundled images, window title, and keyboard viewport.
 -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import {
     initPersistenceEffects,
     flushSessionSave,
@@ -25,6 +25,8 @@
   import { getWorkspaceStore } from "$lib/stores/workspace.svelte";
   import { getToastStore } from "$lib/stores/toast.svelte";
   import { setupKeyboardViewportAdaptation } from "$lib/utils/keyboard-viewport";
+  import { isCustomDevice } from "$lib/utils/device-lookup";
+  import { addToCustomDeviceLibrary } from "$lib/stores/custom-device-library.svelte";
 
   const imageStore = getImageStore();
   const viewportStore = getViewportStore();
@@ -275,5 +277,15 @@
     if (!warnBeforeUnload) return;
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  });
+
+  // Share custom device types across layouts: any custom type in the active
+  // layout (created, imported, or loaded from a file) joins the browser-wide
+  // library so every other layout's palette offers it.
+  $effect(() => {
+    const custom = layoutStore.device_types.filter((dt) =>
+      isCustomDevice(dt.slug),
+    );
+    untrack(() => addToCustomDeviceLibrary(custom));
   });
 </script>

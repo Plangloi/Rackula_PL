@@ -25,6 +25,7 @@ import type { CreateDeviceTypeInput } from "$lib/stores/layout-helpers";
 import { debug } from "$lib/utils/debug";
 import { createHistoryStore, type HistoryStore } from "./history.svelte";
 import { getWorkspaceStore } from "./workspace.svelte";
+import { updateInCustomDeviceLibrary } from "./custom-device-library.svelte";
 import type { LayoutStateAccess } from "./layout/types";
 import {
   type BackupState,
@@ -1210,6 +1211,9 @@ export function createLayoutStore(
     updates: Partial<DeviceType>,
   ): void {
     updateDeviceTypeRecordedImpl(stateAccess, slug, updates);
+    // Keep the shared library in step so other layouts offer the edited type.
+    const updated = layout.device_types.find((dt) => dt.slug === slug);
+    if (updated) updateInCustomDeviceLibrary(updated);
   }
 
   function deleteDeviceTypeRecorded(slug: string): void {

@@ -18,6 +18,7 @@
   import { getViewportStore } from "$lib/utils/viewport.svelte";
   import { getSelectionStore } from "$lib/stores/selection.svelte";
   import { getLayoutStore } from "$lib/stores/layout.svelte";
+  import { getCustomDeviceLibrary } from "$lib/stores/custom-device-library.svelte";
   import { getUIStore } from "$lib/stores/ui.svelte";
   import { getPlacementStore } from "$lib/stores/placement.svelte";
   import { getStorageMode } from "$lib/storage";
@@ -123,9 +124,13 @@
       brandPackDevices: brandPacks.flatMap((pack) => pack.devices),
       // Placed starter overrides and genuinely custom types; brand-pack placed
       // copies are dropped so brand rows are not duplicated.
-      customDevices: placed.filter(
-        (d) => starterSlugs.has(d.slug) || !brandSlugs.has(d.slug),
-      ),
+      customDevices: [
+        ...placed.filter(
+          (d) => starterSlugs.has(d.slug) || !brandSlugs.has(d.slug),
+        ),
+        // Custom types created in other layouts
+        ...getCustomDeviceLibrary().filter((d) => !placedSlugs.has(d.slug)),
+      ],
     };
   });
   const deviceResults = $derived(
