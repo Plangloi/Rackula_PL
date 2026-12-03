@@ -164,27 +164,22 @@
       return true;
     }
 
-    // Bayed racks must all share a height, so the store rejects per-rack
-    // height changes. Detect that here and revert the optimistic value,
-    // otherwise the input keeps showing a height the rack never adopted
-    // (#2222). getRackGroupForRack is authoritative regardless of whether
-    // the group or an individual bay was selected.
+    // Bayed racks must all share a height, so a bay member resizes the whole
+    // group together. Every bay must fit its devices at the new height.
     const group = layoutStore.getRackGroupForRack(selectedRack.id);
-    if (group?.layout_preset === "bayed") {
-      resizeError = "Bayed racks must share the same height.";
-      rackHeight = selectedRack.height;
-      return false;
-    }
+    const isBayed = group?.layout_preset === "bayed";
+    const racksToCheck = isBayed
+      ? layoutStore.racks.filter((r) => group.rack_ids.includes(r.id))
+      : [selectedRack];
 
-    const result = canResizeRackTo(
-      selectedRack,
-      newHeight,
-      layoutStore.device_types,
+    const conflicts = racksToCheck.flatMap(
+      (rack) =>
+        canResizeRackTo(rack, newHeight, layoutStore.device_types).conflicts,
     );
 
-    if (!result.allowed) {
+    if (conflicts.length > 0) {
       const conflictDetails = getConflictDetails(
-        result.conflicts,
+        conflicts,
         layoutStore.device_types,
       );
       resizeError = formatConflictMessage(conflictDetails);
@@ -195,7 +190,11 @@
 
     // Clear error and apply change
     resizeError = null;
-    layoutStore.updateRack(selectedRack.id, { height: newHeight });
+    if (isBayed) {
+      layoutStore.resizeBayedGroupHeight(group.id, newHeight);
+    } else {
+      layoutStore.updateRack(selectedRack.id, { height: newHeight });
+    }
     // Reset view to center the resized rack
     canvasStore.fitAll(layoutStore.activeRack ? [layoutStore.activeRack] : []);
     return true;
