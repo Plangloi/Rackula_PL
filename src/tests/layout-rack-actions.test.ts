@@ -10,6 +10,14 @@ describe("Layout Store", () => {
   });
 
   describe("addRack", () => {
+    it("has no rack limit per layout", () => {
+      const store = getLayoutStore();
+      for (let i = 0; i < 25; i++) {
+        expect(store.addRack(`Rack ${i}`, 42)).not.toBeNull();
+      }
+      expect(store.rackCount).toBeGreaterThan(20);
+    });
+
     it("creates rack with correct properties", () => {
       const store = getLayoutStore();
       const rack = store.addRack("Main Rack", 42);
@@ -117,28 +125,6 @@ describe("Layout Store", () => {
       const result = store.addBayedRackGroup("Server Bay", 2, 12);
       expect(result).not.toBeNull();
       expect(store.activeRackId).toBe(result!.racks[0].id);
-    });
-
-    it("returns null when capacity exceeded for 2 bays", () => {
-      const store = getLayoutStore();
-      // Add 9 racks (we start with 1 default rack, so total will be 10)
-      for (let i = 0; i < 9; i++) {
-        store.addRack(`Rack ${i}`, 42);
-      }
-      // Now at MAX_RACKS, can't add 2 more
-      const result = store.addBayedRackGroup("Server Bay", 2, 12);
-      expect(result).toBeNull();
-    });
-
-    it("returns null when capacity exceeded for 3 bays", () => {
-      const store = getLayoutStore();
-      // Add 8 racks (we start with 1 default rack, so total will be 9)
-      for (let i = 0; i < 8; i++) {
-        store.addRack(`Rack ${i}`, 42);
-      }
-      // Now at 9 racks, can't add 3 more
-      const result = store.addBayedRackGroup("Server Bay", 3, 12);
-      expect(result).toBeNull();
     });
 
     it("sets isDirty to true", () => {

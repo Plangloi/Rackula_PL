@@ -24,7 +24,6 @@ const _EXPECTED_LAYOUT_STORE_KEYS = [
   "addDeviceTypeRecorded",
   "addRack",
   "addRackToGroup",
-  "canAddRack",
   "canRedo",
   "canUndo",
   "clearHistory",
