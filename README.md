@@ -100,6 +100,34 @@ cd Rackula && npm install && npm run build
 
 Serve the `dist/` folder however you like. It's just files.
 
+### Run Locally
+
+To run the code in your checkout, start the Vite dev server:
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. Press `Ctrl+C` to stop it.
+
+The repo's `docker-compose.yml` pulls the published images from `ghcr.io`, so it runs the latest release, not your local changes:
+
+```bash
+docker compose up -d                    # Frontend only, layouts saved in the browser
+RACKULA_STORAGE_MODE=server docker compose --profile persist up -d  # With the API sidecar, layouts saved to ./data
+```
+
+Open `http://localhost:8080`. For the persist profile, run `mkdir -p data && sudo chown 1001:1001 data` first. Stop it with `docker compose down`.
+
+To run your local changes in Docker, build the images and point compose at them:
+
+```bash
+docker build -f deploy/Dockerfile -t rackula:local .
+docker build -t rackula-api:local ./api
+RACKULA_IMAGE=rackula:local RACKULA_API_IMAGE=rackula-api:local docker compose up -d
+```
+
 ### Deploy on Proxmox (LXC)
 
 > **Note:** LXC is currently in pre-release. See the [Self-Hosting Guide](docs/deployment/SELF-HOSTING.md) for details and manual install instructions.
