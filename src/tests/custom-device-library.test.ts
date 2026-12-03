@@ -6,7 +6,11 @@ import {
   saveToCustomLibrary,
   updateInCustomLibrary,
 } from "$lib/stores/custom-device-library.svelte";
-import { createTestDeviceType, createTestLayoutStore } from "./factories";
+import {
+  createTestDeviceType,
+  createTestLayout,
+  createTestLayoutStore,
+} from "./factories";
 
 const LIBRARY_KEY = "Rackula:customDevices";
 
@@ -91,5 +95,31 @@ describe("custom device library", () => {
     expect(store.device_types).toContainEqual(
       expect.objectContaining({ slug: "my-switch" }),
     );
+  });
+
+  it("custom devices in an opened layout become available in other layouts", () => {
+    const first = createTestLayoutStore();
+    first.loadLayout(
+      createTestLayout({
+        device_types: [createTestDeviceType("old-custom-nas", 2)],
+      }),
+    );
+
+    const second = createTestLayoutStore();
+    const rack = second.addRack("Rack", 42);
+    expect(second.placeDevice(rack!.id, "old-custom-nas", 1)).toBe(true);
+  });
+
+  it("opening an older layout does not revert the library version", () => {
+    saveToCustomLibrary(createTestDeviceType("my-switch", 2));
+    const store = createTestLayoutStore();
+    store.loadLayout(
+      createTestLayout({
+        device_types: [createTestDeviceType("my-switch", 1)],
+      }),
+    );
+    expect(getCustomLibraryDevices()).toEqual([
+      expect.objectContaining({ slug: "my-switch", u_height: 2 }),
+    ]);
   });
 });

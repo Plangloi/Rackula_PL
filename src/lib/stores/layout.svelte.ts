@@ -6,6 +6,7 @@
  * extracted domain modules via the LayoutStateAccess bridge pattern.
  */
 
+import { addMissingToCustomLibrary } from "./custom-device-library.svelte";
 import type {
   FormFactor,
   Layout,
@@ -452,6 +453,7 @@ export function createLayoutStore(
     reservedDeviceIds?: ReadonlySet<string>,
   ): void {
     loadLayoutImpl(stateAccess, layoutData, reservedDeviceIds);
+    addMissingToCustomLibrary(layout.device_types);
   }
 
   // =============================================================================
