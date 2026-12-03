@@ -6,7 +6,6 @@
  */
 
 import type { Rack, RackGroup, LayoutPreset } from "$lib/types";
-import { MAX_RACKS } from "$lib/types/constants";
 import { createDefaultRack } from "$lib/utils/serialization";
 import { layoutDebug } from "$lib/utils/debug";
 import { generateRackId, generateGroupId } from "$lib/utils/rack";
@@ -452,11 +451,6 @@ export function addBayToGroup(
     return { error: "Group has no existing racks" };
   }
 
-  // Check capacity
-  if (layout.racks.length >= MAX_RACKS) {
-    return { error: "Maximum rack limit reached" };
-  }
-
   // Create new rack with matching height, using createDefaultRack for proper field initialization
   const newRackId = generateRackId();
   const bayNumber = group.rack_ids.length + 1;
@@ -617,12 +611,7 @@ export function setBayCount(
   const layout = ctx.getLayout();
 
   // Validate upfront before making any changes
-  if (targetCount > currentCount) {
-    const baysToAdd = targetCount - currentCount;
-    if (layout.racks.length + baysToAdd > MAX_RACKS) {
-      return { error: "Maximum rack limit would be exceeded" };
-    }
-  } else {
+  if (targetCount < currentCount) {
     for (let i = currentCount - 1; i >= targetCount; i--) {
       const rackId = group.rack_ids[i];
       const rack = layout.racks.find((r) => r.id === rackId);
@@ -833,10 +822,6 @@ export function createBayedRack(
   const sourceRack = layout.racks.find((r) => r.id === sourceRackId);
   if (!sourceRack) {
     return { error: "Source rack not found" };
-  }
-
-  if (layout.racks.length >= MAX_RACKS) {
-    return { error: "Maximum rack limit reached" };
   }
 
   const existingGroup = getRackGroupForRack(ctx, sourceRackId);

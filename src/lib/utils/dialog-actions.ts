@@ -46,9 +46,9 @@ function nextAvailableRackName(
 /**
  * Create a 24U rack directly on the canvas and select it, skipping the wizard
  * (#2732). The rack uses stage-1 defaults: width 19, ascending U-numbering, and
- * the schema default form factor. It is appended to the end of the row. Warns
- * when the rack limit is reached. The default name is disambiguated against
- * existing racks' names (#3002); see nextAvailableRackName.
+ * the schema default form factor. It is appended to the end of the row. The
+ * default name is disambiguated against existing racks' names (#3002); see
+ * nextAvailableRackName.
  *
  * The selection change is routed through addRack's selection-sync bridge
  * (#3033, mirroring #3003's fix for duplicateRack) rather than a bare
@@ -60,11 +60,6 @@ function nextAvailableRackName(
 export function handleNewRack(): void {
   const layoutStore = getLayoutStore();
   const selectionStore = getSelectionStore();
-  const toastStore = getToastStore();
-  if (!layoutStore.canAddRack) {
-    toastStore.showToast("Maximum number of racks reached", "warning");
-    return;
-  }
   const name = nextAvailableRackName(
     layoutStore.racks.map((rack) => rack.name),
     NEW_RACK_DEFAULT_NAME,

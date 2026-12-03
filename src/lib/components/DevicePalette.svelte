@@ -37,6 +37,11 @@
   import { truncateWithEllipsis } from "$lib/utils/searchHighlight";
   import { getBrandPacks, getBrandSlugs } from "$lib/data/brandPacks";
   import { getStarterLibrary, getStarterSlugs } from "$lib/data/starterLibrary";
+  import {
+    getCustomLibraryDevices,
+    removeFromCustomLibrary,
+    saveToCustomLibrary,
+  } from "$lib/stores/custom-device-library.svelte";
   import DevicePaletteItem from "./DevicePaletteItem.svelte";
   import VirtualList from "./VirtualList.svelte";
   import BrandIcon from "./BrandIcon.svelte";
@@ -215,12 +220,22 @@
    * Check if a device type can be deleted (is an unused custom type)
    */
   function canDeleteDevice(device: DeviceType): boolean {
-    return unusedCustomDeviceSlugs.has(device.slug);
+    if (unusedCustomDeviceSlugs.has(device.slug)) return true;
+    // A library device not yet copied into this layout can always be removed
+    return (
+      getCustomLibraryDevices().some((d) => d.slug === device.slug) &&
+      !layoutStore.device_types.some((d) => d.slug === device.slug)
+    );
   }
 
   // Batch delete state for grouping rapid successive deletes
   // Using $state for HMR compatibility and proper reactivity
-  let pendingDeletes = $state<DeviceType[]>([]);
+  // recorded: the delete went through layout history (the type was in this
+  // layout), so undo must pop it; library-only deletes are restored directly.
+  // inLibrary: the type was in the custom device library and must go back in.
+  let pendingDeletes = $state<
+    { device: DeviceType; recorded: boolean; inLibrary: boolean }[]
+  >([]);
   let pendingToastId = $state<string | null>(null);
   let batchTimeout = $state<ReturnType<typeof setTimeout> | null>(null);
   const BATCH_DELAY = 500; // ms to wait before showing toast
@@ -240,7 +255,7 @@
       pendingToastId = null;
     }
 
-    const firstDeleted = deletedTypes[0];
+    const firstDeleted = deletedTypes[0]?.device;
     const singleDeleteMessage =
       deletedTypes.length === 1 && firstDeleted
         ? `Deleted "${firstDeleted.model ?? firstDeleted.slug}"`
@@ -260,8 +275,9 @@
       () => {
         // Undo: call undo() for each deleted device type to maintain history consistency
         // This properly removes the delete actions from history
-        for (let i = 0; i < deletedTypes.length; i++) {
-          layoutStore.undo();
+        for (const entry of deletedTypes) {
+          if (entry.recorded) layoutStore.undo();
+          if (entry.inLibrary) saveToCustomLibrary(entry.device);
         }
         pendingToastId = null;
       },
@@ -285,12 +301,19 @@
   function handleDeviceDelete(event: CustomEvent<{ device: DeviceType }>) {
     const device = event.detail.device;
 
-    // Store the device type for potential undo
-    const deletedDeviceType = { ...device };
-    pendingDeletes.push(deletedDeviceType);
+    const recorded = layoutStore.device_types.some(
+      (d) => d.slug === device.slug,
+    );
+    const inLibrary = getCustomLibraryDevices().some(
+      (d) => d.slug === device.slug,
+    );
 
-    // Delete the device type (each delete is recorded for Ctrl+Z undo)
-    layoutStore.deleteDeviceTypeRecorded(device.slug);
+    // Store the device type for potential undo
+    pendingDeletes.push({ device: { ...device }, recorded, inLibrary });
+
+    // Delete the device type (each layout delete is recorded for Ctrl+Z undo)
+    if (recorded) layoutStore.deleteDeviceTypeRecorded(device.slug);
+    removeFromCustomLibrary(device.slug);
 
     // Reset batch timer - wait for more potential deletes
     if (batchTimeout) {
@@ -304,6 +327,7 @@
   // Starter library is always available; layout.device_types contains placed/custom devices
   // Custom devices with same slug as starter will shadow (replace) the starter version
   // Brand devices are excluded - they appear in their respective brand sections
+  // The custom device library adds custom devices created in other layouts
   const allGenericDevices = $derived.by(() => {
     const starter = getStarterLibrary();
     const placed = layoutStore.device_types;
@@ -318,6 +342,7 @@
       ...placed.filter(
         (d) => !starterSlugs.has(d.slug) && !brandSlugs.has(d.slug),
       ), // Custom devices only
+      ...getCustomLibraryDevices().filter((d) => !placedSlugs.has(d.slug)),
     ];
   });
 

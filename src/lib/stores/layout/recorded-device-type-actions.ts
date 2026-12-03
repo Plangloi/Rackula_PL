@@ -13,6 +13,7 @@ import {
   type CreateDeviceTypeInput,
 } from "$lib/stores/layout-helpers";
 import { layoutDebug } from "$lib/utils/debug";
+import { updateInCustomLibrary } from "$lib/stores/custom-device-library.svelte";
 import {
   createAddDeviceTypeCommand,
   createUpdateDeviceTypeCommand,
@@ -75,6 +76,7 @@ export function updateDeviceTypeRecorded(
   const command = createUpdateDeviceTypeCommand(slug, before, updates, adapter);
   history.execute(command);
   ctx.markDirty();
+  updateInCustomLibrary(slug, updates);
 }
 
 /**

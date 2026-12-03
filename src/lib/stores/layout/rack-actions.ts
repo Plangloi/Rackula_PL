@@ -6,7 +6,6 @@
  */
 
 import type { FormFactor, Rack, RackGroup } from "$lib/types";
-import { MAX_RACKS } from "$lib/types/constants";
 import { createDefaultRack } from "$lib/utils/serialization";
 import { layoutDebug } from "$lib/utils/debug";
 import { generateId } from "$lib/utils/device";
@@ -310,11 +309,6 @@ export function addRack(
 ): (Rack & { id: string }) | null {
   const layout = ctx.getLayout();
 
-  // Check if we can add more racks
-  if (layout.racks.length >= MAX_RACKS) {
-    return null;
-  }
-
   // Snapshot layout-level names before creating the first rack so that
   // undo can restore them exactly (#1482).
   const wasFirstRack = layout.racks.length === 0;
@@ -399,13 +393,6 @@ export function addBayedRackGroup(
   height: number,
   width: Rack["width"] = 19,
 ): BayedGroupResult | null {
-  const layout = ctx.getLayout();
-
-  // Check capacity
-  if (layout.racks.length + bayCount > MAX_RACKS) {
-    return null;
-  }
-
   // Create the individual racks
   const newRacks: Rack[] = [];
   for (let i = 0; i < bayCount; i++) {
@@ -616,10 +603,6 @@ export function duplicateRack(
   rack?: Rack & { id: string };
 } {
   const layout = ctx.getLayout();
-
-  if (layout.racks.length >= MAX_RACKS) {
-    return { error: `Maximum of ${MAX_RACKS} racks allowed` };
-  }
 
   const sourceRack = layout.racks.find((r) => r.id === id);
   if (!sourceRack) {

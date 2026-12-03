@@ -6,6 +6,7 @@
  * extracted domain modules via the LayoutStateAccess bridge pattern.
  */
 
+import { addMissingToCustomLibrary } from "./custom-device-library.svelte";
 import type {
   FormFactor,
   Layout,
@@ -19,7 +20,6 @@ import type {
   DisplayMode,
   Connection,
 } from "$lib/types";
-import { MAX_RACKS } from "$lib/types/constants";
 import { createLayout } from "$lib/utils/serialization";
 import type { CreateDeviceTypeInput } from "$lib/stores/layout-helpers";
 import { debug } from "$lib/utils/debug";
@@ -213,7 +213,6 @@ export function createLayoutStore(
 
   // rackCount returns actual count when user has started
   const rackCount = $derived(hasStarted ? layout.racks.length : 0);
-  const canAddRack = $derived(layout.racks.length < MAX_RACKS);
   // Total devices across all racks
   const totalDeviceCount = $derived(
     layout.racks.reduce((sum, r) => sum + r.devices.length, 0),
@@ -280,9 +279,6 @@ export function createLayoutStore(
     },
     get rackCount() {
       return rackCount;
-    },
-    get canAddRack() {
-      return canAddRack;
     },
     get totalDeviceCount() {
       return totalDeviceCount;
@@ -452,6 +448,7 @@ export function createLayoutStore(
     reservedDeviceIds?: ReadonlySet<string>,
   ): void {
     loadLayoutImpl(stateAccess, layoutData, reservedDeviceIds);
+    addMissingToCustomLibrary(layout.device_types);
   }
 
   // =============================================================================

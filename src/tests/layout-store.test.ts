@@ -51,11 +51,6 @@ describe("Layout Store", () => {
       expect(store.rackCount).toBe(1);
     });
 
-    it("canAddRack is true when under MAX_RACKS", () => {
-      const store = getLayoutStore();
-      expect(store.canAddRack).toBe(true);
-    });
-
     it("rack returns null when no racks exist", () => {
       const store = getLayoutStore();
       expect(store.rack).toBeNull();
