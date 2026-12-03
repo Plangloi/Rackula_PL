@@ -39,6 +39,7 @@
   import { getPlacementStore } from "$lib/stores/placement.svelte";
   import { getConnectionCreationStore } from "$lib/stores/connection-creation.svelte";
   import { dialogStore } from "$lib/stores/dialogs.svelte";
+  import { saveToCustomLibrary } from "$lib/stores/custom-device-library.svelte";
 
   import {
     handleSaveToServer,
@@ -416,6 +417,7 @@
       slot_width: data.isHalfWidth ? 1 : undefined,
       rack_widths: data.rackWidths,
     });
+    saveToCustomLibrary(device);
 
     if (data.frontImage) {
       imageStore.setDeviceImage(device.slug, "front", data.frontImage);
@@ -436,6 +438,7 @@
 
   function handleNetBoxImport(result: ImportResult) {
     layoutStore.addDeviceTypeRaw(result.deviceType);
+    saveToCustomLibrary(result.deviceType);
     layoutStore.markDirty();
     // With warnings the dialog stays open and lists them; its Done button
     // closes it through oncancel (#3335).
@@ -481,6 +484,7 @@
 
       for (const deviceType of result.devices) {
         layoutStore.addDeviceTypeRaw(deviceType);
+        saveToCustomLibrary(deviceType);
       }
       layoutStore.markDirty();
 
